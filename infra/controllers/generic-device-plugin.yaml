@@ -39,15 +39,22 @@ spec:
           args:
             - --domain
             - squat.ai
-            # squat.ai/gpu: the DRM render node only. Enough for Vulkan
-            # (Mesa RADV); no /dev/kfd (no ROCm on this GPU) and no card*
-            # (no display/KMS).
+            # squat.ai/gpu: the DRM render node. Enough for Vulkan (Mesa RADV)
             - --device
             - |
               name: gpu
               groups:
                 - paths:
                     - path: /dev/dri/renderD*
+            # squat.ai/kfd: Kernel Fusion Driver, the part of the amdgpu
+            # kernel driver that ROCm uses to run compute work.
+            - --device
+            - |
+              name: kfd
+              groups:
+                - paths:
+                    - path: /dev/kfd
+            # no card* # (no display/KMS).
           ports:
             - containerPort: 8080
               name: http

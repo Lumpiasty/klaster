@@ -44,6 +44,7 @@ spec:
             limits:
               # /dev/dri/renderD128 via generic-device-plugin (Vulkan only)
               squat.ai/gpu: 1
+              squat.ai/kfd: 1
           # Not privileged: no host /dev, read-only /sys and /proc/sys.
           # SYS_ADMIN is what /boot.sh (mount, pivot_root, cgroup remount) and
           # systemd (unit sandboxing) need.

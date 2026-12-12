@@ -43,6 +43,8 @@ spec:
             secretKeyRef:
               name: authentik-postgresql-cluster-lvmhdd-app
               key: password
+        - name: AUTHENTIK_WEB__BASE_URL
+          value: "https://authentik.lumpiasty.xyz"
 
     postgresql:
       enabled: false

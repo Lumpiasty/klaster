@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: authentik
-      version: 2026.8.7
+      version: 2026.11.0
       sourceRef:
         kind: HelmRepository
         name: authentik
@@ -43,6 +43,8 @@ spec:
             secretKeyRef:
               name: authentik-postgresql-cluster-lvmhdd-app
               key: password
+        - name: AUTHENTIK_WEB__BASE_URL
+          value: "https://authentik.lumpiasty.xyz"
 
     postgresql:
       enabled: false

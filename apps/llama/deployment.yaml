@@ -22,7 +22,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: supervisord
-          image: gitea.lumpiasty.xyz/lumpiasty/supervisord:latest@sha256:47dab70b920b95a0f58d089d791f9198a91240ed2c633eca221e6714f3b7d8a2
+          image: gitea.lumpiasty.xyz/lumpiasty/supervisord:latest@sha256:a1e8c538f9533e6223eb1f9b8e1e1d2d9cd254439be1f316afe2c96ff31a9410
           imagePullPolicy: IfNotPresent
           # systemd (booted by /boot.sh) writes status and service output to
           # /dev/console, which only exists with a tty; it feeds kubectl logs.

@@ -20,7 +20,6 @@ resources:
   - diskpools/anapistula-delrosalae-ssd.yaml
   - configs/bgp-cluster-config.yaml
   - configs/loadbalancer-ippool.yaml
-  - configs/mikrotik-lb-router.yaml
   - configs/mikrotik-lb-secret.yaml
   - configs/lvmpv-hdd-sc.yaml
   - configs/lvmpv-ssd-sc.yaml

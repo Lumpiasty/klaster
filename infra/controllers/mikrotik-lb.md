@@ -2,8 +2,12 @@
 
 Lives in `infra/` (not `apps/`): it is a connectivity controller, alongside
 Cilium and nginx-ingress. The HelmRelease is in
-`infra/controllers/mikrotik-lb.yaml`; the `MikrotikRouter` CR and the
-RouterOS API secret are in `infra/configs/mikrotik-lb-{router,secret}.yaml`.
+`infra/controllers/mikrotik-lb.yaml`; the RouterOS API secret is in
+`infra/configs/mikrotik-lb-secret.yaml`. The `MikrotikRouter` CR lives in
+its own Flux Kustomization (`cluster/mikrotik-lb.yaml`, path
+`infra/mikrotik-lb/`) with `dependsOn: infra`, because the CRD is
+installed by the HelmRelease and cannot be validated in the same batch
+as the CR.
 
 Flux deployment of the [mikrotik-lb](https://gitea.lumpiasty.xyz/Lumpiasty/mikrotik-lb)
 operator (chart `mikrotik-lb` 0.1.0 from the Gitea Helm repo). It manages
@@ -18,8 +22,8 @@ announces ClusterIPs to the router, so dst-nat targets are reachable.
 
 ## Status
 
-Prepared, **not applied**. Nothing has been pushed, no Flux reconcile or
-Ansible run has been done. The steps below are the remaining rollout.
+Rollout in progress: router playbook is being applied; cluster side is
+pending the Flux manifest push below.
 
 ## 1. Credentials (one-time, manual)
 
@@ -56,11 +60,13 @@ safer, but was left untouched here.
 
 ## 3. Cluster (Flux)
 
-Commit and push, then (the first reconcile can fail on `MikrotikRouter`
-before the chart's CRD lands — retry once the CRD exists):
+Commit and push, then:
 
 ```sh
-flux reconcile kustomization infra --with-source
+flux reconcile kustomization flux-system --with-source   # picks up cluster/mikrotik-lb.yaml
+flux reconcile kustomization infra --with-source        # HelmRelease installs the CRD
+# `mikrotik-lb` dependsOn infra, so it reconciles once infra is Ready:
+flux get kustomizations
 kubectl get crd mikrotikrouters.mikrotiklb.lumpiasty.xyz
 kubectl -n mikrotik-lb get helmrelease,pods,vaultstaticsecret,secret,mikrotikrouter
 kubectl -n mikrotik-lb logs deploy/mikrotik-lb
@@ -79,7 +85,7 @@ public IPv4 / a `2001:470:61a3:410::/120` address and that
 ## Rollback
 
 Delete the `MikrotikRouter` (operator prunes its `LB` rules) and remove
-`controllers/mikrotik-lb.yaml` and `configs/mikrotik-lb-{router,secret}.yaml`
-from `infra/kustomization.yaml` (`prune: true` removes the release). Re-run
-the router playbook after removing the LB jumps if the router config itself
-is to be reverted.
+`cluster/mikrotik-lb.yaml`, `infra/mikrotik-lb/`, `controllers/mikrotik-lb.yaml`
+and `configs/mikrotik-lb-secret.yaml` (`prune: true` removes the release).
+Re-run the router playbook after removing the LB jumps if the router config
+itself is to be reverted.

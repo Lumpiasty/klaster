@@ -1,0 +1,18 @@
+# Applied after `infra` so the MikrotikRouter CRD (installed by the
+# mikrotik-lb HelmRelease in infra/controllers/mikrotik-lb.yaml) exists
+# before the MikrotikRouter CR is validated.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mikrotik-lb
+  namespace: flux-system
+spec:
+  interval: 24h
+  dependsOn:
+    - name: infra
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./infra/mikrotik-lb
+  prune: true
+  wait: true

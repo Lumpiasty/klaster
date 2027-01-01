@@ -120,6 +120,11 @@
         comment: Allow port forwards
         in-interface: pppoe-gpon
         jump-target: allow-ports
+      - action: accept
+        chain: forward
+        comment: Allow from Internet to cluster's serviceCIDR subnet
+        in-interface: pppoe-gpon
+        dst-address: 10.43.0.0/16
       - action: reject
         chain: forward
         comment: Reject all remaining (port unreachable from WAN)

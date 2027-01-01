@@ -90,6 +90,10 @@ spec:
     bgpControlPlane:
       enabled: true
 
+    # Required for mikrotik-lb
+    bpf:
+      lbExternalClusterIP: true
+
     # Decrease requests
     resources:
       requests:

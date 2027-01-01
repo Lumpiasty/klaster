@@ -8,13 +8,12 @@ metadata:
   namespace: mikrotik-lb
 spec:
   # Router's vlan4 address (ansible/roles/routeros/tasks/addressing.yml).
-  # Plain API (8728) is disabled on the router; API-SSL (8729) is enabled
-  # and already accepted in the input chain, so reach it from the cluster
-  # over IPv4. (No IPv6 input rule for 8729 exists.)
+  # Plain API (8728): RouterOS api-ssl fails the TLS handshake from the
+  # operator's Python client. The router enables the plain api service and
+  # the input firewall accepts 8728 from vlan4 only.
   address: 192.168.1.1
-  port: 8729
-  useSSL: true
-  # TLS protects the transport; librouteros plaintext login is used over it.
+  port: 8728
+  useSSL: false
   plaintextLogin: true
 
   secretRef:

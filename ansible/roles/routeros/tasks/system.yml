@@ -166,8 +166,10 @@
       disabled: true
     - name: ssh
       port: 2137
+    # Plain API for the mikrotik-lb operator (input firewall allows 8728
+    # from vlan4 only). api-ssl stays up for Ansible from MGMT.
     - name: api
-      disabled: true
+      disabled: false
     - name: api-ssl
       disabled: false
   loop_control:

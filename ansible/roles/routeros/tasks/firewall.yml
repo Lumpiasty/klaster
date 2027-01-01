@@ -163,6 +163,12 @@
         protocol: tcp
       - action: accept
         chain: input
+        comment: Allow RouterOS API from cluster (mikrotik-lb)
+        dst-port: 8728
+        in-interface: vlan4
+        protocol: tcp
+      - action: accept
+        chain: input
         comment: Allow DNS from LAN
         dst-port: 53
         in-interface: vlan2

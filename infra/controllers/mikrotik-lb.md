@@ -55,8 +55,7 @@ ansible-playbook playbooks/routeros.yml
 ```
 
 Note: the IPv4 input rule for API-SSL (8729) still has no `in-interface`
-restriction (pre-existing). Tightening it to `vlan4`/`bridge1` would be
-safer, but was left untouched here.
+restriction (pre-existing, used by Ansible). Leaving it untouched.
 
 ## 3. Cluster (Flux)
 
@@ -72,9 +71,10 @@ kubectl -n mikrotik-lb get helmrelease,pods,vaultstaticsecret,secret,mikrotikrou
 kubectl -n mikrotik-lb logs deploy/mikrotik-lb
 ```
 
-Verify the operator can reach the router over API-SSL from `vlan4`
-(`plaintextLogin: true` is used over TLS; if the first run logs login
-failures, try `plaintextLogin: false`).
+The operator talks to the plain RouterOS API on `192.168.1.1:8728`
+(`useSSL: false`, `plaintextLogin: true`); the router enables the `api`
+service and the input firewall accepts 8728 from `vlan4` only. API-SSL
+stays enabled for Ansible from the management network.
 
 ## 4. Smoke test
 

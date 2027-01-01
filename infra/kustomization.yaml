@@ -4,6 +4,7 @@ resources:
   - controllers/k8up-crd-4.8.3.yaml
   - controllers/cilium.yaml
   - controllers/nginx-ingress.yaml
+  - controllers/mikrotik-lb.yaml
   - controllers/coredns.yaml
   - controllers/dns-public.yaml
   - controllers/cert-manager.yaml
@@ -19,6 +20,8 @@ resources:
   - diskpools/anapistula-delrosalae-ssd.yaml
   - configs/bgp-cluster-config.yaml
   - configs/loadbalancer-ippool.yaml
+  - configs/mikrotik-lb-router.yaml
+  - configs/mikrotik-lb-secret.yaml
   - configs/lvmpv-hdd-sc.yaml
   - configs/lvmpv-ssd-sc.yaml
   - configs/openbao-cert.yaml

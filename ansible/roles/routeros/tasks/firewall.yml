@@ -299,10 +299,22 @@
   community.routeros.api_modify:
     path: ip firewall nat
     data:
+      # Operator-owned chain: mikrotik-lb (infra/controllers/mikrotik-lb.yaml) manages only
+      # rules in chain=LB. Jumping first means unmatched traffic falls
+      # through to the static rules below.
+      - action: jump
+        chain: dstnat
+        comment: mikrotik-lb operator
+        jump-target: LB
       - action: masquerade
         chain: srcnat
         comment: Masquerade to internet
         out-interface: pppoe-gpon
+      - action: masquerade
+        chain: srcnat
+        comment: hairpin for mikrotik-lb public IPs (vlan4 -> vlan4)
+        in-interface: vlan4
+        out-interface: vlan4
       - action: masquerade
         chain: srcnat
         comment: GPON ONT management
@@ -601,6 +613,16 @@
   community.routeros.api_modify:
     path: ipv6 firewall nat
     data:
+      # Operator-owned chain (see IPv4 NAT above).
+      - action: jump
+        chain: dstnat
+        comment: mikrotik-lb operator
+        jump-target: LB
+      - action: masquerade
+        chain: srcnat
+        comment: hairpin for mikrotik-lb public IPs (vlan4 -> vlan4)
+        in-interface: vlan4
+        out-interface: vlan4
       - action: src-nat
         chain: srcnat
         comment: src-nat tailnet to internet

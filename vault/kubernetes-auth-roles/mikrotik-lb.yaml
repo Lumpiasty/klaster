@@ -1,0 +1,6 @@
+bound_service_account_names:
+  - mikrotik-lb-secret
+bound_service_account_namespaces:
+  - mikrotik-lb
+token_policies:
+  - mikrotik-lb

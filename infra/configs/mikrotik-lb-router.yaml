@@ -1,0 +1,41 @@
+# Connection to the CRS418 (crs418). The router has native routing to
+# ClusterIPs via Cilium BGP, which is what the operator's dst-nat rules
+# target, so no static route to the service CIDR is needed.
+apiVersion: mikrotiklb.lumpiasty.xyz/v1alpha1
+kind: MikrotikRouter
+metadata:
+  name: crs418
+  namespace: mikrotik-lb
+spec:
+  # Router's vlan4 address (ansible/roles/routeros/tasks/addressing.yml).
+  # Plain API (8728) is disabled on the router; API-SSL (8729) is enabled
+  # and already accepted in the input chain, so reach it from the cluster
+  # over IPv4. (No IPv6 input rule for 8729 exists.)
+  address: 192.168.1.1
+  port: 8729
+  useSSL: true
+  # TLS protects the transport; librouteros plaintext login is used over it.
+  plaintextLogin: true
+
+  secretRef:
+    name: routeros-api-credentials
+    usernameKey: username
+    passwordKey: password
+
+  # Opt-in only: only Services with spec.loadBalancerClass: mikrotik
+  # are handled. defaultLBClass stays false so existing Cilium-managed
+  # LoadBalancer services (10.44.0.0/16, 2001:470:61a3:400::/112) and
+  # static dst-nat rules are left alone.
+  loadBalancerClass: mikrotik
+  defaultLBClass: false
+
+  # WAN interface (PPPoE client, ansible/roles/routeros/tasks/wan.yml).
+  # The operator takes the first IPv4 address on it as the public IPv4.
+  ipv4Mode: IpOfInterface
+  externalInterfaceName: pppoe-gpon
+
+  # Unused prefix from the HE-routed /48. Deliberately outside Cilium's
+  # LoadBalancer pool (2001:470:61a3:400::/112, i.e. :400-:40f) and the
+  # pod/service pools (:200::/104, :300::/112).
+  ipv6Mode: Pool
+  ipv6Subnet: 2001:470:61a3:410::/120

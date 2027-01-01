@@ -4,6 +4,14 @@
   gather_facts: false
   connection: local
 
+  environment:
+    # Load ansible/sitecustomize.py in module processes so librouteros retries
+    # transient RouterOS API-SSL connection failures (e.g. BAD_RECORD_MAC).
+    PYTHONPATH: >-
+      {{ (playbook_dir | dirname) }}{{
+      ':' ~ lookup('env', 'PYTHONPATH') if lookup('env', 'PYTHONPATH') else ''
+      }}
+
   pre_tasks:
     - name: Load router secrets from OpenBao
       ansible.builtin.set_fact:
@@ -38,6 +46,22 @@
               openbao_fields.wan_pppoe.path,
               engine_mount_point=openbao_kv_mount
             ).secret[openbao_fields.wan_pppoe.password_key]
+          }}
+        mikrotik_lb_username: >-
+          {{
+            lookup(
+              'community.hashi_vault.vault_kv2_get',
+              openbao_fields.mikrotik_lb.path,
+              engine_mount_point=openbao_kv_mount
+            ).secret[openbao_fields.mikrotik_lb.username_key]
+          }}
+        mikrotik_lb_password: >-
+          {{
+            lookup(
+              'community.hashi_vault.vault_kv2_get',
+              openbao_fields.mikrotik_lb.path,
+              engine_mount_point=openbao_kv_mount
+            ).secret[openbao_fields.mikrotik_lb.password_key]
           }}
 
       no_log: true

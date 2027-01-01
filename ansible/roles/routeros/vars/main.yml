@@ -14,4 +14,8 @@ openbao_fields:
     path: wan_pppoe
     username_key: username
     password_key: password
+  mikrotik_lb:
+    path: mikrotik-lb
+    username_key: username
+    password_key: password
 

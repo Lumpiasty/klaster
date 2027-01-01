@@ -1,11 +1,21 @@
 { pkgs, lib, config, inputs, ... }:
 
 let
-  # Python with hvac package
-  python = pkgs.python313.withPackages (python-pkgs: with python-pkgs; [
+  # Python with hvac, librouteros and Ansible (all built against Python 3.13)
+  pythonWithLibs = pkgs.python313.withPackages (python-pkgs: with python-pkgs; [
     hvac
     librouteros
+    ansible
   ]);
+
+  # Standalone Ansible tools rebuilt against Python 3.13 so nothing pulls in 3.14
+  ansibleLint = pkgs.ansible-lint.override {
+    python3Packages = pkgs.python313Packages;
+    ansible = pkgs.python313Packages.ansible;
+  };
+  ansibleLanguageServer = pkgs.ansible-language-server.override {
+    python3 = pkgs.python313;
+  };
 in
 {
   # Overlays - apply krew2nix to get kubectl with krew support
@@ -21,13 +31,15 @@ in
     RESTIC_REPOSITORY = "s3:https://s3.eu-central-003.backblazeb2.com/lumpiasty-backups";
     VAULT_ADDR = "https://openbao.lumpiasty.xyz:8200";
     PATH = "${config.devenv.root}/utils:${pkgs.coreutils}/bin";
-    PYTHON_BIN = "${python}/bin/python";
+    PYTHON_BIN = "${pythonWithLibs}/bin/python";
     KUBECONFIG = "${config.devenv.root}/talos/generated/kubeconfig";
   };
 
   # Packages
   packages = with pkgs; [
-    python
+    pythonWithLibs
+    ansibleLint
+    ansibleLanguageServer
     vim gnumake
     talosctl cilium-cli
     kubectx k9s kubernetes-helm
@@ -62,7 +74,8 @@ in
     git --version | grep --color=auto "${pkgs.git.version}"
   '';
 
-  languages.ansible.enable = true;
+  # Ansible tooling comes from pythonWithLibs (Python 3.13) instead of
+  # `languages.ansible`, which would pull in pkgs.python3 (3.14) and shadow it.
   # TODO: automatically manage collections from ansible/requirements.yml
   # For now, we need to manually install them with `ansible-galaxy collection install -r ansible/requirements.yml`
   # This is not implemented in devenv

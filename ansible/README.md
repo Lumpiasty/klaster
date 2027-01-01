@@ -40,6 +40,22 @@ Secret layout expected in OpenBao (KVv2, mount `secret`):
 | `routeros_api` | `username`, `password` |
 | `wan_pppoe` | `username`, `password` |
 
+### Transient RouterOS API-SSL failures
+
+RouterOS occasionally aborts an API-SSL connection with errors such as
+`SSLV3_ALERT_BAD_RECORD_MAC`; the same connection normally succeeds on retry.
+The playbook loads [`sitecustomize.py`](sitecustomize.py) into module processes,
+which wraps `librouteros.connect` and retries failed connection/login attempts
+with exponential backoff.
+
+Defaults are 6 attempts with a 1 second base delay. Override them in the shell
+before running Ansible if needed:
+
+```bash
+export ROUTEROS_CONNECT_RETRIES=10
+export ROUTEROS_CONNECT_RETRY_DELAY=2
+```
+
 ## OpenWrt dlink AP
 
 The dlink needs a one-time initialisation before it can be managed through MikroTik.

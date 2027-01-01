@@ -19,6 +19,32 @@
     handle_absent_entries: ignore
     handle_entries_content: remove_as_much_as_possible
 
+# Dedicated, least-privilege user for the mikrotik-lb operator
+# (infra/controllers/mikrotik-lb.yaml). Credentials come from OpenBao secret/mikrotik-lb
+# and are synced to the cluster by Vault Secrets Operator; the operator
+# only needs API access to firewall NAT chains, not the full group.
+- name: Configure mikrotik-lb operator user group
+  community.routeros.api_modify:
+    path: user group
+    data:
+      - name: kubernetes
+        policy: read,write,api
+        comment: "mikrotik-lb operator"
+    handle_absent_entries: ignore
+    handle_entries_content: remove_as_much_as_possible
+
+- name: Configure mikrotik-lb operator user
+  community.routeros.api_modify:
+    path: user
+    data:
+      - name: "{{ mikrotik_lb_username }}"
+        group: kubernetes
+        password: "{{ mikrotik_lb_password }}"
+        disabled: false
+        comment: "mikrotik-lb operator"
+    handle_absent_entries: ignore
+    handle_entries_content: remove_as_much_as_possible
+
 # The RouterOS API can neither store multi-line script source (newlines
 # collapse into one line) nor evaluate the [/file/get ...] expression itself.
 # So we fetch the update logic as a .rsc file onto the router's flash, then run
@@ -36,6 +62,11 @@
       dst-path=update-tailscale.rsc
       mode=https
   changed_when: true
+  # community.routeros.api does not support check mode: it gets skipped and
+  # registers msg as the string "Task does not support check mode", which
+  # breaks the msg[0]['.id'] lookups below. Skip the whole bootstrap
+  # sequence explicitly in check mode.
+  when: not ansible_check_mode
   tags:
     - tailscale-script
 
@@ -49,6 +80,7 @@
       comment=\"Check for mikrotik-tailscale image updates\"
       source=[/file get update-tailscale.rsc contents]"
   changed_when: true
+  when: not ansible_check_mode
   tags:
     - tailscale-script
 
@@ -63,6 +95,7 @@
           value: update-tailscale-bootstrap
   register: routeros_bootstrap
   changed_when: false
+  when: not ansible_check_mode
   tags:
     - tailscale-script
 
@@ -75,6 +108,7 @@
     - routeros_bootstrap_run is failed
     - "'interrupted' not in (routeros_bootstrap_run.msg | string)"
   changed_when: true
+  when: not ansible_check_mode
   tags:
     - tailscale-script
 
@@ -90,6 +124,7 @@
   register: routeros_named_script
   failed_when: (routeros_named_script.msg | length) == 0
   changed_when: false
+  when: not ansible_check_mode
   tags:
     - tailscale-script
 
@@ -98,6 +133,7 @@
     path: system script
     remove: "{{ routeros_bootstrap.msg[0]['.id'] }}"
   changed_when: true
+  when: not ansible_check_mode
   tags:
     - tailscale-script
 

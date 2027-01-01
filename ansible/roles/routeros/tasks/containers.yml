@@ -26,6 +26,8 @@
 
 - name: Configure containers
   community.routeros.api_modify:
+    # Container changes can take longer than the 10s module default.
+    timeout: 60
     path: container
     data:
       - dns: 172.20.0.1
